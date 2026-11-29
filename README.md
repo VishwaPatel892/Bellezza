@@ -1,5 +1,3 @@
-# BELLEZZA
-### The Science Behind Your Glow
 
 
 <p align="center">
