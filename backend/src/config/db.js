@@ -1,3 +1,4 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 const config = require('./env');
 
@@ -8,6 +9,13 @@ const config = require('./env');
 const connectDB = async () => {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
+  }
+
+  // Fallback to public DNS for SRV records when local ISP/router DNS refuses SRV queries
+  if (config.mongodbUri?.startsWith('mongodb+srv://')) {
+    try {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+    } catch {}
   }
 
   try {
