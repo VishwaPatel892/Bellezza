@@ -114,7 +114,7 @@ export default function ProfileScreen() {
       if (field === 'skin') setConsentSkin(value);
       if (field === 'location') setConsentLocation(value);
       await userService.updateConsent(updates);
-    } catch {}
+    } catch { }
   };
 
   const handleExportData = async () => {
@@ -425,7 +425,7 @@ export default function ProfileScreen() {
                 <TouchableOpacity
                   key={t}
                   style={[styles.cityPill, skinTypeDisplay === t && styles.cityPillActive]}
-                  onPress={() => updateSkinProfile({ skinType: t }).catch(() => {})}
+                  onPress={() => updateSkinProfile({ skinType: t }).catch(() => { })}
                 >
                   <Text style={[styles.cityPillText, skinTypeDisplay === t && styles.cityPillTextActive]}>
                     {t}

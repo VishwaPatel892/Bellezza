@@ -1,48 +1,87 @@
-import { api } from './api';
+import { storage } from '@/utils/storage';
+
+const DUMMY_USER_KEY = 'bellezza_dummy_user';
+
+function formatNameFromEmail(email = '') {
+  const local = email.split('@')[0] || 'Bellezza';
+  return local
+    .replace(/[._-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase()) || 'Bellezza Member';
+}
+
+function buildDummyUser({ name, email }) {
+  const cleanEmail = (email || 'vishwa@bellezza.app').trim().toLowerCase();
+  const displayName = (name || formatNameFromEmail(cleanEmail)).trim();
+
+  return {
+    _id: 'dummy-user-001',
+    id: 'dummy-user-001',
+    name: displayName,
+    email: cleanEmail,
+    preferredCity: 'mumbai',
+    morningReminder: true,
+    eveningReminder: true,
+    savedProducts: [],
+    savedIngredients: [],
+    skinProfile: {
+      skinType: 'Normal',
+      sensitivityLevel: 'Low',
+      skincareGoals: ['Clear & Glowing', 'Barrier Hydration'],
+      skinConcerns: ['Dullness'],
+      assessmentCompleted: false,
+    },
+  };
+}
 
 export const authService = {
   /**
-   * Register a new user account
-   * @param {string} name
-   * @param {string} email
-   * @param {string} password
-   * @returns {Promise<{ user: object, token: string }>}
+   * Dummy registration — creates local user session without network request
    */
-  register: async (name, email, password) => {
-    const res = await api.post('/auth/register', { name, email, password });
-    return res.data;
+  register: async (name, email, _password) => {
+    const user = buildDummyUser({ name, email });
+    const token = `dummy-token-${Date.now()}`;
+    await storage.set(DUMMY_USER_KEY, JSON.stringify(user));
+    return { user, token };
   },
 
   /**
-   * Log in an existing user
-   * @param {string} email
-   * @param {string} password
-   * @returns {Promise<{ user: object, token: string }>}
+   * Dummy login — accepts any valid email and password locally without network request
    */
-  login: async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
-    return res.data;
+  login: async (email, _password) => {
+    let existing = null;
+    try {
+      const raw = await storage.get(DUMMY_USER_KEY);
+      if (raw) existing = JSON.parse(raw);
+    } catch {}
+
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const user =
+      existing && existing.email === cleanEmail
+        ? existing
+        : buildDummyUser({ email: cleanEmail });
+
+    const token = `dummy-token-${Date.now()}`;
+    await storage.set(DUMMY_USER_KEY, JSON.stringify(user));
+    return { user, token };
   },
 
   /**
-   * Retrieve currently authenticated user
-   * @returns {Promise<object>}
+   * Restore dummy user profile locally
    */
   getProfile: async () => {
-    const res = await api.get('/auth/me');
-    return res.data;
+    try {
+      const raw = await storage.get(DUMMY_USER_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return buildDummyUser({});
   },
 
   /**
-   * Inform backend of logout
-   * @returns {Promise<object>}
+   * Local dummy logout
    */
   logout: async () => {
-    try {
-      return await api.post('/auth/logout');
-    } catch {
-      return { success: true };
-    }
+    return { success: true };
   },
 };
 

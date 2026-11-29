@@ -93,9 +93,16 @@ export const request = async (endpoint, options = {}) => {
 
     return data;
   } catch (err) {
+    if (err.name === 'AbortError') {
+      const timeoutErr = new Error(
+        `Connection timed out reaching ${BASE_URL}. Ensure your phone is on the same Wi-Fi as your PC and port 5000 is allowed in Windows Firewall.`
+      );
+      timeoutErr.isNetworkError = true;
+      throw timeoutErr;
+    }
     if (!err.status) {
       err.isNetworkError = true;
-      err.message = err.message || 'Unable to reach Bellezza server. Check your network connection.';
+      err.message = err.message || `Unable to reach Bellezza server (${BASE_URL}). Check your network connection.`;
     }
     throw err;
   } finally {
